@@ -7,7 +7,7 @@ import { prefersReducedMotion } from "../utils/motion.js";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const COMPUTER_MODEL_URL = "/desktop/scene.gltf";
+const COMPUTER_MODEL_URL = `${import.meta.env.BASE_URL}desktop/scene.gltf`;
 
 export default function ComputerScene() {
   const holderRef = useRef(null);

@@ -3,12 +3,14 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
-  base:"/3D-potfolio/",
+  base: '/3D-portfolio/',
+
   server: {
     host: '0.0.0.0',
     port: 3000,
     strictPort: false,
   },
+
   preview: {
     host: '0.0.0.0',
     port: 4173,

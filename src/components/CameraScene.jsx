@@ -7,7 +7,7 @@ import { prefersReducedMotion } from "../utils/motion.js";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const CAMERA_MODEL_URL = "/scene.gltf";
+const CAMERA_MODEL_URL = `${import.meta.env.BASE_URL}scene.gltf`;
 
 export default function CameraScene() {
   const holderRef = useRef(null);
@@ -33,7 +33,8 @@ export default function CameraScene() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height);
     if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
-    if (THREE.ACESFilmicToneMapping) renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    if (THREE.ACESFilmicToneMapping)
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
     holder.appendChild(renderer.domElement);
 
@@ -73,18 +74,41 @@ export default function CameraScene() {
     const buildFallbackCamera = () => {
       // Minimal stylized placeholder, used only if the model fails to load
       const group = new THREE.Group();
-      const bodyMat = new THREE.MeshStandardMaterial({ color: 0x18181a, metalness: 0.6, roughness: 0.35 });
-      const trimMat = new THREE.MeshStandardMaterial({ color: 0x2a2a2c, metalness: 0.7, roughness: 0.25 });
-      const accentMat = new THREE.MeshStandardMaterial({ color: 0x8fb2bf, metalness: 0.5, roughness: 0.3, emissive: 0x1c2e33, emissiveIntensity: 0.4 });
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: 0x18181a,
+        metalness: 0.6,
+        roughness: 0.35,
+      });
+      const trimMat = new THREE.MeshStandardMaterial({
+        color: 0x2a2a2c,
+        metalness: 0.7,
+        roughness: 0.25,
+      });
+      const accentMat = new THREE.MeshStandardMaterial({
+        color: 0x8fb2bf,
+        metalness: 0.5,
+        roughness: 0.3,
+        emissive: 0x1c2e33,
+        emissiveIntensity: 0.4,
+      });
 
-      const body = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.55, 1.15), bodyMat);
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(2.6, 1.55, 1.15),
+        bodyMat,
+      );
       group.add(body);
-      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.55, 0.9, 32), trimMat);
+      const barrel = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.5, 0.55, 0.9, 32),
+        trimMat,
+      );
       barrel.rotation.x = Math.PI / 2;
       barrel.position.set(-0.35, -0.05, 1.1);
       group.add(barrel);
       for (let i = 0; i < 3; i++) {
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.5 - i * 0.02, 0.012, 8, 48), accentMat);
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(0.5 - i * 0.02, 0.012, 8, 48),
+          accentMat,
+        );
         ring.position.set(-0.35, -0.05, 1.35 + i * 0.14);
         group.add(ring);
       }
@@ -124,13 +148,17 @@ export default function CameraScene() {
           rig.add(fallback);
           loadedRoot = fallback;
           setStatus("error");
-        }
+        },
       );
     }
 
     // subtle floor plane (kept invisible — reserved for future ground shadow use)
     const floorGeo = new THREE.PlaneGeometry(20, 20);
-    const floorMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0 });
+    const floorMat = new THREE.MeshBasicMaterial({
+      color: 0x000000,
+      transparent: true,
+      opacity: 0,
+    });
     const floor = new THREE.Mesh(floorGeo, floorMat);
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -1.4;
@@ -158,7 +186,8 @@ export default function CameraScene() {
       const dt = clock.getDelta();
       idleT += dt;
 
-      currentRotation += (targetRotation - currentRotation) * (reduced ? 1 : 0.08);
+      currentRotation +=
+        (targetRotation - currentRotation) * (reduced ? 1 : 0.08);
       rig.rotation.y = currentRotation;
 
       if (!reduced) {
@@ -187,9 +216,18 @@ export default function CameraScene() {
       scene.traverse((obj) => {
         if (obj.geometry) obj.geometry.dispose();
         if (obj.material) {
-          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          const mats = Array.isArray(obj.material)
+            ? obj.material
+            : [obj.material];
           mats.forEach((m) => {
-            ["map", "normalMap", "roughnessMap", "metalnessMap", "aoMap", "emissiveMap"].forEach((key) => {
+            [
+              "map",
+              "normalMap",
+              "roughnessMap",
+              "metalnessMap",
+              "aoMap",
+              "emissiveMap",
+            ].forEach((key) => {
               if (m[key]) m[key].dispose();
             });
             m.dispose();
@@ -209,15 +247,35 @@ export default function CameraScene() {
         <div className="camera-canvas-holder" ref={holderRef}></div>
         <div className="camera-copy">
           <div className="eyebrow">See · Capture · Build</div>
-          <h2>One camera. Three hundred sixty degrees of how I see the world.</h2>
+          <h2>
+            One camera. Three hundred sixty degrees of how I see the world.
+          </h2>
           {status === "loading" && (
-            <div className="eyebrow" style={{ opacity: 0.6 }}>Loading camera model…</div>
+            <div className="eyebrow" style={{ opacity: 0.6 }}>
+              Loading camera model…
+            </div>
           )}
         </div>
-        <div className="exif tl">FOCAL<br /><span className="val">35mm</span></div>
-        <div className="exif tr">APERTURE<br /><span className="val">f/1.8</span></div>
-        <div className="exif bl">SHUTTER<br /><span className="val">1/250s</span></div>
-        <div className="exif br">ISO<br /><span className="val">200</span></div>
+        <div className="exif tl">
+          FOCAL
+          <br />
+          <span className="val">35mm</span>
+        </div>
+        <div className="exif tr">
+          APERTURE
+          <br />
+          <span className="val">f/1.8</span>
+        </div>
+        <div className="exif bl">
+          SHUTTER
+          <br />
+          <span className="val">1/250s</span>
+        </div>
+        <div className="exif br">
+          ISO
+          <br />
+          <span className="val">200</span>
+        </div>
       </div>
     </section>
   );
